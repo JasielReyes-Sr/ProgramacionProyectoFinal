@@ -22,10 +22,8 @@ def main():
     raiz.protocol("WM_DELETE_WINDOW", lambda: (db.cerrar(), raiz.destroy()))
     raiz.mainloop()
 
-
 if __name__ == "__main__":
     try:
         main()
     except Exception:
-        traceback.print_exc()
-        input("Error. Presiona Enter para cerrar...")
+        Messagebox.show_error(traceback.format_exc(), "Error")

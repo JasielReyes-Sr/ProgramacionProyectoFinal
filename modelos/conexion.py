@@ -25,7 +25,8 @@ class Conexion:
                 port=int(self.datos["port"]),
                 user=self.datos["user"],
                 password=self.datos["password"],
-                database=self.datos["database"]
+                database=self.datos["database"],
+                use_pure=True
             )
             return self.conn
         except Error as e:
