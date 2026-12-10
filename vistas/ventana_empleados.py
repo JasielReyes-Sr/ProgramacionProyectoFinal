@@ -56,7 +56,17 @@ class VentanaEmpleados(tk.Toplevel):
         scroll.pack(side="right", fill="y")
         self.tabla.bind("<<TreeviewSelect>>", self.seleccionar)
 
-    # Datos
+     # Datos
+
+    def cargar_departamentos(self):
+        """Llena el combobox con una consulta a la tabla departamentos."""
+        try:
+            deps = self.modelo_dep.listar()
+        except (Error, ConnectionError) as e:
+            messagebox.showerror("Error", f"No se pudieron cargar los departamentos:\n{e}")
+            return
+        self.ids_dep = [d["id_DEP"] for d in deps]
+        self.combo_dep["values"] = [d["nombre"] for d in deps]
 
     def cargar_tabla(self):
         self.tabla.delete(*self.tabla.get_children())
@@ -70,6 +80,10 @@ class VentanaEmpleados(tk.Toplevel):
                 )
         except (Error, ConnectionError) as e:
             messagebox.showerror("Error", f"No se pudieron cargar los empleados:\n{e}")
+
+    def _id_dep_elegido(self):
+        i = self.combo_dep.current()
+        return self.ids_dep[i] if i >= 0 else None
 
     # Acciones
 
