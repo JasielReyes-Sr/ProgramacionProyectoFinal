@@ -3,6 +3,7 @@ import os
 import mysql.connector
 from mysql.connector import Error
 
+
 class Conexion:
     def __init__(self):
         ruta = os.path.join(os.path.dirname(__file__), '..', 'config.ini')
