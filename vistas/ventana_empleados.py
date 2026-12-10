@@ -42,6 +42,7 @@ class VentanaEmpleados(tk.Toplevel):
         botones.pack(fill="x", padx=10)
         ttk.Button(botones, text="Agregar", command=self.agregar).pack(side="left", padx=3)
         ttk.Button(botones, text="Modificar", command=self.modificar).pack(side="left", padx=3)
+        ttk.Button(botones, text="Eliminar", command=self.eliminar).pack(side="left", padx=3)
         ttk.Button(botones, text="Limpiar", command=self.limpiar).pack(side="left", padx=3)
 
         cont = ttk.Frame(self)
@@ -149,7 +150,7 @@ class VentanaEmpleados(tk.Toplevel):
         self.limpiar()
         self.cargar_tabla()
 
-     def eliminar(self):
+    def eliminar(self):
         if self.id_seleccionado is None:
             messagebox.showwarning("Validación", "Selecciona un empleado de la tabla.")
             return
