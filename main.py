@@ -1,10 +1,25 @@
 import ttkbootstrap as ttk
-from modelos.conexion import Conexion
-from vistas.ventana_reporte import VentanaReporte
+from ttkbootstrap.dialogs import Messagebox
 
-db = Conexion()
-raiz = ttk.Window(themename="flatly")
-raiz.withdraw()
-ventana = VentanaReporte(raiz, db)
-ventana.protocol("WM_DELETE_WINDOW", raiz.destroy)
-raiz.mainloop()
+from modelos.conexion import Conexion
+from vistas.menu import Menu
+
+
+def main():
+    try:
+        db = Conexion()
+        db.conectar()
+    except (FileNotFoundError, ConnectionError) as e:
+        Messagebox.show_error(str(e), "Error de conexión")
+        return
+
+    raiz = ttk.Window(themename="flatly")
+    raiz.title("Registro de visitas")
+    raiz.geometry("460x520")
+    Menu(raiz, db)
+    raiz.protocol("WM_DELETE_WINDOW", lambda: (db.cerrar(), raiz.destroy()))
+    raiz.mainloop()
+
+
+if __name__ == "__main__":
+    main()
