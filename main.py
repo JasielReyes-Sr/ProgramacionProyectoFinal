@@ -1,3 +1,5 @@
+import traceback
+
 import ttkbootstrap as ttk
 from ttkbootstrap.dialogs import Messagebox
 
@@ -22,4 +24,8 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except Exception:
+        traceback.print_exc()
+        input("Error. Presiona Enter para cerrar...")

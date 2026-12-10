@@ -1,12 +1,17 @@
-import configparser 
+import configparser
 import os
+import sys
 import mysql.connector
 from mysql.connector import Error
 
 
 class Conexion:
     def __init__(self):
-        ruta = os.path.join(os.path.dirname(__file__), '..', 'config.ini')
+        if getattr(sys, "frozen", False):
+            base = os.path.dirname(sys.executable)
+        else:
+            base = os.path.join(os.path.dirname(__file__), "..")
+        ruta = os.path.join(base, "config.ini")
         config = configparser.ConfigParser()
         if not config.read(ruta):
             raise FileNotFoundError("No se encontro config.ini.")
@@ -36,7 +41,7 @@ class Conexion:
             self.conn.commit()
             return cursor.lastrowid
         finally:
-            cursor.close() 
+            cursor.close()
 
     def consultar(self, sql, params=None):
         """SELECT"""
