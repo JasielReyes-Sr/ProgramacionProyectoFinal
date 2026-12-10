@@ -2,7 +2,7 @@ import tkinter as tk
 from tkinter import ttk, messagebox
 from mysql.connector import Error
 
-from modelos.departamento import Departamento
+from controladores.departamento_controller import DepartamentoController
 
 
 class VentanaDepartamentos(tk.Toplevel):
@@ -10,13 +10,12 @@ class VentanaDepartamentos(tk.Toplevel):
         super().__init__(master)
         self.title("Departamentos")
         self.geometry("620x440")
-        self.modelo = Departamento(conexion)
+        self.controlador = DepartamentoController(conexion)
         self.id_seleccionado = None
         self._crear_widgets()
         self.cargar_tabla()
 
-    #Inferfaz
-    
+    # Interfaz
     def _crear_widgets(self):
         marco = ttk.LabelFrame(self, text="Datos del departamento")
         marco.pack(fill="x", padx=10, pady=10)
@@ -52,3 +51,86 @@ class VentanaDepartamentos(tk.Toplevel):
         self.tabla.pack(side="left", fill="both", expand=True)
         scroll.pack(side="right", fill="y")
         self.tabla.bind("<<TreeviewSelect>>", self.seleccionar)
+
+    # Acciones
+    def cargar_tabla(self):
+        try:
+            filas = self.controlador.listar()
+        except Error as e:
+            messagebox.showerror("Error", f"No se pudieron cargar los departamentos:\n{e}")
+            return
+        self.tabla.delete(*self.tabla.get_children())
+        for f in filas:
+            self.tabla.insert("", "end", values=(f["id_DEP"], f["nombre"], f["ubicacion"]))
+
+    def seleccionar(self, _evento=None):
+        sel = self.tabla.selection()
+        if not sel:
+            return
+        id_dep, nombre, ubicacion = self.tabla.item(sel[0], "values")
+        self.id_seleccionado = int(id_dep)
+        self.var_nombre.set(nombre)
+        self.var_ubicacion.set(ubicacion)
+
+    def limpiar(self):
+        self.id_seleccionado = None
+        self.var_nombre.set("")
+        self.var_ubicacion.set("")
+        self.tabla.selection_remove(self.tabla.selection())
+
+    def agregar(self):
+        try:
+            self.controlador.agregar(self.var_nombre.get(), self.var_ubicacion.get())
+        except ValueError as e:
+            messagebox.showwarning("Validación", str(e))
+            return
+        except Error as e:
+            messagebox.showerror("Error", f"No se pudo agregar:\n{e}")
+            return
+        messagebox.showinfo("Éxito", "Departamento agregado.")
+        self.limpiar()
+        self.cargar_tabla()
+
+    def modificar(self):
+        try:
+            self.controlador.modificar(
+                self.id_seleccionado, self.var_nombre.get(), self.var_ubicacion.get()
+            )
+        except ValueError as e:
+            messagebox.showwarning("Validación", str(e))
+            return
+        except Error as e:
+            messagebox.showerror("Error", f"No se pudo modificar:\n{e}")
+            return
+        messagebox.showinfo("Éxito", "Departamento modificado.")
+        self.limpiar()
+        self.cargar_tabla()
+
+    def eliminar(self):
+        if self.id_seleccionado is not None:
+            if not messagebox.askyesno("Confirmar", "¿Seguro que quieres eliminar este departamento?"):
+                return
+        try:
+            self.controlador.eliminar(self.id_seleccionado)
+        except ValueError as e:
+            messagebox.showwarning("No se puede eliminar", str(e))
+            return
+        except Error as e:
+            messagebox.showerror("Error", f"No se pudo eliminar:\n{e}")
+            return
+        messagebox.showinfo("Éxito", "Departamento eliminado.")
+        self.limpiar()
+        self.cargar_tabla()
+
+
+# para probar mi parte
+if __name__ == "__main__":
+    from modelos.conexion import Conexion
+
+    raiz = tk.Tk()
+    raiz.withdraw()
+    conexion = Conexion()
+    ventana = VentanaDepartamentos(raiz, conexion)
+    ventana.protocol("WM_DELETE_WINDOW", raiz.destroy)
+    raiz.mainloop()
+    conexion.cerrar()
