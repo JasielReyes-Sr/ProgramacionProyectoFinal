@@ -1,8 +1,10 @@
-import importlib
-
 import ttkbootstrap as ttk
 from ttkbootstrap.constants import *
-from ttkbootstrap.dialogs import Messagebox
+
+from vistas.ventana_departamentos import VentanaDepartamentos
+from vistas.ventana_empleados import VentanaEmpleados
+from vistas.ventana_visitas import VentanaVisitas
+from vistas.ventana_reporte import VentanaReporte
 
 
 class Menu(ttk.Frame):
@@ -20,40 +22,18 @@ class Menu(ttk.Frame):
                   bootstyle=SECONDARY).pack(pady=(0, 25))
 
         opciones = [
-            ("Departamentos", PRIMARY, self.abrir_departamentos),
-            ("Empleados", INFO, self.abrir_empleados),
-            ("Visitas", SUCCESS, self.abrir_visitas),
-            ("Reporte por fecha", WARNING, self.abrir_reporte),
+            ("Departamentos", PRIMARY, VentanaDepartamentos),
+            ("Empleados", INFO, VentanaEmpleados),
+            ("Visitas", SUCCESS, VentanaVisitas),
+            ("Reporte por fecha", WARNING, VentanaReporte),
         ]
-        for texto, estilo, comando in opciones:
+        for texto, estilo, ventana in opciones:
             ttk.Button(self, text=texto, bootstyle=estilo, width=30,
-                       command=comando).pack(pady=8, ipady=6)
+                       command=lambda v=ventana: v(self.master, self.db)
+                       ).pack(pady=8, ipady=6)
 
         ttk.Button(self, text="Salir", bootstyle=DANGER, width=30,
                    command=self.salir).pack(pady=(25, 0))
-
-    def _abrir(self, modulo, clase):
-        try:
-            mod = importlib.import_module(modulo)
-        except ModuleNotFoundError as e:
-            if e.name == modulo:
-                Messagebox.show_info("Esta pantalla aún no está disponible.",
-                                     "En construcción", parent=self.master)
-                return
-            raise
-        getattr(mod, clase)(self.master, self.db)
-
-    def abrir_departamentos(self):
-        self._abrir("vistas.ventana_departamentos", "VentanaDepartamentos")
-
-    def abrir_empleados(self):
-        self._abrir("vistas.ventana_empleados", "VentanaEmpleados")
-
-    def abrir_visitas(self):
-        self._abrir("vistas.ventana_visitas", "VentanaVisitas")
-
-    def abrir_reporte(self):
-        self._abrir("vistas.ventana_reporte", "VentanaReporte")
 
     def salir(self):
         self.db.cerrar()
