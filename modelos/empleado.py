@@ -34,3 +34,24 @@ class Empleado:
             "INSERT INTO empleados (nombre, cargo, id_DEP) VALUES (%s, %s, %s)",
             (nombre, cargo, id_dep),
         )
+    
+    def modificar(self, id_emp, nombre, cargo, id_dep):
+        nombre, cargo, id_dep = self.validar(nombre, cargo, id_dep)
+        self.db.ejecutar(
+            "UPDATE empleados SET nombre = %s, cargo = %s, id_DEP = %s "
+            "WHERE id_EMP = %s",
+            (nombre, cargo, id_dep, id_emp),
+        )
+
+    def tiene_visitas(self, id_emp):
+        r = self.db.consultar(
+            "SELECT COUNT(*) AS total FROM visitas WHERE id_EMP = %s", (id_emp,)
+        )
+        return r[0]["total"] > 0
+
+    def eliminar(self, id_emp):
+        if self.tiene_visitas(id_emp):
+            raise ValueError(
+                "No se puede eliminar: el empleado tiene visitas registradas."
+            )
+        self.db.ejecutar("DELETE FROM empleados WHERE id_EMP = %s", (id_emp,))
