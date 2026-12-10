@@ -148,3 +148,21 @@ class VentanaEmpleados(tk.Toplevel):
         messagebox.showinfo("Listo", "Empleado modificado.")
         self.limpiar()
         self.cargar_tabla()
+
+     def eliminar(self):
+        if self.id_seleccionado is None:
+            messagebox.showwarning("Validación", "Selecciona un empleado de la tabla.")
+            return
+        if not messagebox.askyesno("Confirmar", "¿Eliminar este empleado?"):
+            return
+        try:
+            self.modelo.eliminar(self.id_seleccionado)
+        except ValueError as e:
+            messagebox.showwarning("No se puede eliminar", str(e))
+            return
+        except (Error, ConnectionError) as e:
+            messagebox.showerror("Error", f"No se pudo eliminar:\n{e}")
+            return
+        messagebox.showinfo("Listo", "Empleado eliminado.")
+        self.limpiar()
+        self.cargar_tabla()
